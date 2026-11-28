@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bug to Patch"
+  short_description: "在本地源码、压缩包或仓库中复现功能缺陷，定位原因并验证补丁"
+  default_prompt: "用 $bug-to-patch 检查这份项目源码，找出一个可以复现的功能缺陷，给出触发步骤、最小修复建议和验收方法。"

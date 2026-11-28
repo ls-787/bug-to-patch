@@ -1,2 +1,37 @@
-# bug-to-patch
-A coding-agent skill for finding reproducible bugs and validating patches in local source trees, archives, and Git repositories. Includes guidance for upstream pull requests.
+# Bug to Patch
+
+Bug to Patch 是一个给编程助手使用的 skill。给它一份源码，它会从用户实际使用的入口查找功能缺陷，说明怎样触发、哪里出错，以及怎样验证修复。你可以只要一份缺陷报告，也可以让它直接修复并交付补丁。
+
+项目可以是本地目录、源码压缩包，也可以是 GitHub、GitLab 或自托管的 Git 仓库。把路径、附件或仓库地址交给编程助手即可。本地项目仅凭源码、文档和测试就能开始排查。
+
+## 在 Codex 中使用
+
+在 macOS、Linux 或 Git Bash 的终端中运行以下命令，将 skill 安装到个人目录，供多个项目使用。[Codex 技能文档](https://developers.openai.com/codex/skills/)
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+git clone https://github.com/ls-787/bug-to-patch.git "$HOME/.agents/skills/bug-to-patch"
+```
+
+在目标项目中打开新的 Codex 会话，或将源码包作为附件提供。下面三种请求可以单独使用。
+
+- **查缺陷**　`$bug-to-patch 检查我附上的源码包。找一个可以复现的问题，给出触发命令、预期与实际结果、相关文件和修复建议。先只做诊断。`
+- **做补丁**　`$bug-to-patch 修复刚才复现的问题。用同一条命令验证改动前后，再检查默认用法，给我本地补丁和测试结果。`
+- **给上游提 PR**　`$bug-to-patch 看看这个开源仓库有哪些值得修的问题。查一下是否有人在做，结合维护者以前的反馈说明补丁应该改到哪里，再为选定的改动起草 PR。`
+
+## 一份可验收的缺陷报告
+
+在一个命令行示例项目中，帮助文档约定 `--limit N` 最多显示 N 条记录。排查从用户敲的命令开始。
+
+| 要回答的问题 | 这个例子里的证据 |
+| --- | --- |
+| 怎样触发？ | 运行 `python3 -m trailbook list --limit 1`。预期只显示最新的一条，实际打印 `delta` 和 `gamma` 两条。 |
+| 原因在哪里？ | CLI 已解析 `--limit`，但调用 `recent()` 时没有传下去，函数沿用默认值 2。直接测函数会错过这个问题。 |
+| 改到哪里？ | 将解析后的值传给 `recent()`，保留默认值。在 CLI 入口增加回归测试。 |
+| 怎样验收？ | 通过 CLI 分别请求 0、1、3 条，检查输出的数量和顺序。省略参数时仍显示最新两条。 |
+
+## 把补丁贡献给上游
+
+需要提 PR 时，skill 会查看贡献指南、相关 issue、已合并或已关闭的类似改动，判断已有工作是否覆盖同一问题，以及维护者关心哪些兼容性或测试条件。摘要从受影响的用户入口写起，并附上实际运行的结果。向上游发布是可单独指定的步骤。
+
+这部分方法来自对 500 个开源仓库、3,439 条已合并 PR 的调研。仓库内的参考材料保留了原始 PR、评审链接和具体案例。[选题与验收实例](references/opportunities.md) · [PR 写作参考](references/writing.md)
